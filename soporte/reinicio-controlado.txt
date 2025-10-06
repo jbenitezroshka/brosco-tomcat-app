@@ -1,0 +1,58 @@
+MANUAL DE REINICIO CONTROLADO DE APACHE2 Y TOMCAT
+
+Objetivo:
+Reiniciar los servicios Apache2 y Tomcat, asegurando que las aplicaciones desplegadas en Tomcat estén activas antes de volver a levantar Apache.
+
+Servidor:
+- IP: 172.31.67.11
+- Aplicaciones Tomcat a verificar:
+  - http://172.31.67.11:8080/aurora/status
+  - http://172.31.67.11:8080/michi-discovery/
+
+PASOS
+
+1) Detener Apache2
+Primero se baja el servicio Apache2 para liberar el puerto 80 y evitar conflictos durante el reinicio de Tomcat.
+
+    sudo systemctl stop apache2
+
+Confirmar que se detuvo correctamente:
+    sudo systemctl status apache2
+Debe mostrarse como inactive (dead).
+
+2) Detener Tomcat
+Luego se detiene el Tomcat para iniciar el reinicio limpio del contenedor Java.
+
+    sudo systemctl stop tomcat
+
+Verificar:
+    sudo systemctl status tomcat
+Debe mostrarse inactive (dead).
+
+3) Iniciar Tomcat
+Una vez detenido, iniciar nuevamente el servicio Tomcat:
+
+    sudo systemctl start tomcat
+
+Verificar el estado y logs:
+    sudo systemctl status tomcat
+    sudo tail -f /opt/tomcat/logs/catalina.out
+
+Esperar hasta ver en los logs algo como:
+    Server startup in XXXX ms
+
+4) Validar aplicaciones
+Abrir en navegador o usar curl:
+
+    curl -I http://172.31.67.11:8080/aurora/status
+    curl -I http://172.31.67.11:8080/michi-discovery/
+
+Si ambos devuelven HTTP/1.1 200 OK, significa que Tomcat está operativo.
+
+5) Levantar Apache2 nuevamente
+Una vez confirmada la disponibilidad de las apps, levantar Apache2:
+
+    sudo systemctl start apache2
+
+Verificar:
+    sudo systemctl status apache2
